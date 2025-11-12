@@ -1,17 +1,25 @@
 # Dependencies
 node_modules/
+jspm_packages/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+lerna-debug.log*
 
 # Environment variables
 .env
 .env.local
 .env.*.local
+.env.*
+!.env.example
 
 # Logs
 logs/
 *.log
+pids
+*.pid
+*.seed
+*.pid.lock
 
 # OS files
 .DS_Store
@@ -23,20 +31,26 @@ Thumbs.db
 *.swp
 *.swo
 *~
+.vscode-test
 
 # Build outputs
 dist/
 build/
+build/Release
 *.tsbuildinfo
 
 # Test coverage
 coverage/
 .nyc_output/
+*.lcov
+lib-cov
 
 # Temporary files
 tmp/
 temp/
 *.tmp
+.cache
+.parcel-cache
 
 # Certificates and keys (never commit!)
 *.pem
@@ -46,4 +60,62 @@ temp/
 *.pfx
 certificates/
 
+# Runtime data
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+.grunt
+.lock-wscript
+web_modules/
 
+# Optional npm cache
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional stylelint cache
+.stylelintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# Framework-specific
+.next
+out
+.nuxt
+.cache/
+.parcel-cache
+.vuepress/dist
+.temp
+.cache
+.svelte-kit/
+**/.vitepress/dist
+**/.vitepress/cache
+.docusaurus
+.serverless/
+.fusebox/
+.dynamodb/
+.firebase/
+.tern-port
+
+# yarn v3
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Vite logs
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Uploads (keep structure but ignore temp files)
+src/uploads/**/*.tmp
+src/uploads/**/temp_*
