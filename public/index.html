@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maalipay Gateway - Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Login Page (shown when not authenticated) -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <h1>💰 Maalipay</h1>
+                    <p>Payment Gateway</p>
+                </div>
+                <div class="login-tabs">
+                    <button class="login-tab active" data-tab="merchant">Merchant</button>
+                    <button class="login-tab" data-tab="client">Client</button>
+                    <button class="login-tab" data-tab="admin">Admin</button>
+                </div>
+                
+                <!-- Merchant Login Tab -->
+                <div id="merchantLoginTab" class="login-tab-content active">
+                    <h2>Merchant Login</h2>
+                    <p class="login-description">Login with your merchant credentials to access your dashboard</p>
+                    <form id="merchantLoginForm" class="login-form" onsubmit="event.preventDefault(); window.getToken?.();">
+                        <div class="form-group">
+                            <label>API Base URL</label>
+                            <input type="text" id="loginBaseUrl" value="http://localhost:3100" />
+                        </div>
+                        <div class="form-group">
+                            <label>Client ID</label>
+                            <input type="text" id="loginClientId" value="m_test" />
+                        </div>
+                        <div class="form-group">
+                            <label>Client Secret</label>
+                            <input type="password" id="loginClientSecret" value="test_secret_123" autocomplete="current-password" />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="merchantLoginBtn">🔑 Get Access Token</button>
+                        <div id="merchantLoginResponse" class="login-response" style="display: none;"></div>
+                    </form>
+                </div>
+                
+                <!-- Client Login Tab -->
+                <div id="clientLoginTab" class="login-tab-content">
+                    <h2>Client Login</h2>
+                    <p class="login-description">Access your personal wallet and invoices</p>
+                    <form id="clientLoginForm" class="login-form" autocomplete="on">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="clientLoginEmail" placeholder="you@example.com" autocomplete="email" />
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="clientLoginPassword" placeholder="Enter your password" autocomplete="current-password" />
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-primary btn-block" id="clientLoginBtn">🔐 Login</button>
+                            <button type="button" class="btn btn-secondary btn-block" id="clientRegisterBtn">📝 Register</button>
+                        </div>
+                        <div id="clientLoginResponse" class="login-response" style="display: none;"></div>
+                    </form>
+                </div>
+                
+                <!-- Admin Login Tab -->
+                <div id="adminLoginTab" class="login-tab-content">
+                    <h2>Admin Login</h2>
+                    <p class="login-description">Login as system administrator to manage the gateway</p>
+                    <form id="adminLoginPageForm" class="login-form" onsubmit="event.preventDefault(); window.handleAdminLogin?.();">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="loginAdminUsername" value="admin" autocomplete="username" />
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="loginAdminPassword" value="admin123" autocomplete="current-password" />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="adminLoginPageBtn">🔐 Login</button>
+                        <div id="adminLoginPageResponse" class="login-response" style="display: none;"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application (shown only when authenticated) -->
+    <div id="mainApp" style="display: none;">
+    <!-- Sidebar Overlay (mobile only) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>💰 Maalipay</h1>
+            <p id="sidebarHeader">Payment Gateway</p>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-section">Overview</li>
+            <li class="nav-item">
+                <a href="#" class="nav-link active" data-page="dashboard">
+                    <span class="icon">📊</span> Dashboard
+                </a>
+            </li>
+
+            <li class="nav-section" id="merchantNavSection" style="display: none;">Merchant Operations</li>
+            <li class="nav-item merchant-nav">
+                <a href="#" class="nav-link" data-page="wallets">
+                    <span class="icon">💳</span> Wallets
+                </a>
+            </li>
+            <li class="nav-item merchant-nav">
+                <a href="#" class="nav-link" data-page="invoices">
+                    <span class="icon">📄</span> Invoices
+                </a>
+            </li>
+            <li class="nav-item merchant-nav">
+                <a href="#" class="nav-link" data-page="collections">
+                    <span class="icon">💰</span> Collections
+                </a>
+            </li>
+            <li class="nav-item merchant-nav">
+                <a href="#" class="nav-link" data-page="payouts">
+                    <span class="icon">💸</span> Payouts
+                </a>
+            </li>
+            <li class="nav-item merchant-nav">
+                <a href="#" class="nav-link" data-page="transactions">
+                    <span class="icon">📊</span> Transactions
+                </a>
+            </li>
+
+            <li class="nav-section" id="clientNavSection" style="display: none;">Client Self Service</li>
+            <li class="nav-item" id="navClientWallets" style="display: none;">
+                <a href="#" class="nav-link" data-page="clientWallets">
+                    <span class="icon">👛</span> My Wallets
+                </a>
+            </li>
+            <li class="nav-item" id="navClientProfile" style="display: none;">
+                <a href="#" class="nav-link" data-page="clientProfile">
+                    <span class="icon">👤</span> My Profile
+                </a>
+            </li>
+
+            <li class="nav-section" id="adminNavSection" style="display: none;">Admin Console</li>
+            <li class="nav-item" id="navMerchants" style="display: none;">
+                <a href="#" class="nav-link" data-page="merchants">
+                    <span class="icon">👥</span> Merchants
+                </a>
+            </li>
+            <li class="nav-item" id="navSystem" style="display: none;">
+                <a href="#" class="nav-link" data-page="system">
+                    <span class="icon">⚙️</span> System
+                </a>
+            </li>
+            <li class="nav-item" id="navProviders" style="display: none;">
+                <a href="#" class="nav-link" data-page="providers">
+                    <span class="icon">🔌</span> Providers
+                </a>
+            </li>
+
+            <li class="nav-section" id="utilitiesNavSection">Utilities</li>
+            <li class="nav-item" id="navSettings">
+                <a href="#" class="nav-link" data-page="settings">
+                    <span class="icon">⚙️</span> Settings
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+            <div class="topbar-left">
+                <h2 id="pageTitle">Dashboard</h2>
+            </div>
+            <div class="topbar-right">
+                <!-- Admin Auth Status -->
+                <div class="admin-status-container" id="adminStatusContainer" style="display: none;">
+                    <span class="admin-status logged-out" id="adminStatus">Admin</span>
+                    <span class="admin-username" id="adminUsername" style="display: none;"></span>
+                    <button class="btn btn-sm btn-primary" id="adminLoginBtn" style="display: none;">🔐 Login</button>
+                    <button class="btn btn-sm btn-secondary" id="adminLogoutBtn" style="display: none;">🚪 Logout</button>
+                </div>
+                <div class="client-status-container" id="clientStatusContainer" style="display: none;">
+                    <span class="status-badge connected" id="clientStatusBadge">Client</span>
+                    <span class="client-username" id="clientEmailDisplay" style="display: none;"></span>
+                    <button class="btn btn-sm btn-secondary" id="clientLogoutBtn" style="display: none;">🚪 Logout</button>
+                </div>
+                <span class="status-badge disconnected" id="status">Disconnected</span>
+            </div>
+        </div>
+
+        <!-- Content Wrapper -->
+        <div class="content-wrapper">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page-view active">
+                <!-- Admin Dashboard View -->
+                <div id="adminDashboard" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">👥</div>
+                            <h3>Total Merchants</h3>
+                            <div class="value" id="adminTotalMerchants">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">💰</div>
+                            <h3>Revenue Today</h3>
+                            <div class="value" id="adminRevenueToday">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">📊</div>
+                            <h3>Transactions Today</h3>
+                            <div class="value" id="adminTransactionsToday">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">✅</div>
+                            <h3>Success Rate</h3>
+                            <div class="value" id="adminSuccessRate">-</div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h2>🔐 Admin Control Panel</h2>
+                        <p>Logged in as: <strong id="adminDashboardUsername"></strong></p>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button class="btn btn-primary" onclick="window.navigation?.showPage('merchants')">👥 Manage Merchants</button>
+                            <button class="btn btn-primary" onclick="window.navigation?.showPage('system')">⚙️ System Health</button>
+                            <button class="btn btn-primary" onclick="window.navigation?.showPage('providers')">🔌 Provider Status</button>
+                            <button class="btn btn-secondary" id="adminLogoutFromAdminDashboard">🚪 Logout</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Merchant Dashboard View -->
+                <div id="merchantDashboard" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">💳</div>
+                            <h3>My Wallets</h3>
+                            <div class="value" id="totalWallets">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">📄</div>
+                            <h3>My Invoices</h3>
+                            <div class="value" id="totalInvoices">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">💰</div>
+                            <h3>Collections Today</h3>
+                            <div class="value" id="collectionsToday">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">💸</div>
+                            <h3>Payouts Today</h3>
+                            <div class="value" id="payoutsToday">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration Section (visible to all) -->
+                <div class="section-card" id="configurationSection">
+                    <h2>⚙️ Configuration</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>API Base URL</label>
+                            <input type="text" id="baseUrl" value="http://localhost:3000" />
+                        </div>
+                        <div class="form-group">
+                            <label>Client ID</label>
+                            <input type="text" id="clientId" value="m_test" />
+                        </div>
+                        <div class="form-group">
+                            <label>Client Secret</label>
+                            <input type="text" id="clientSecret" value="test_secret_123" />
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" id="testConnectionBtn">🔌 Test Connection</button>
+                        <button class="btn btn-secondary" id="getTokenBtn">🔑 Get Access Token</button>
+                        <button class="btn btn-warning" id="requestTokenApprovalBtn" style="display: none;">📨 Request Token Approval</button>
+                    </div>
+                    <div id="tokenApprovalNotice" class="alert-box warning" style="display: none; margin-top: 12px;"></div>
+                    <div id="connectionResponse" class="response-area" style="display: none;"></div>
+                    <div id="tokenResponse" class="response-area" style="display: none;"></div>
+                    
+                    <div class="token-display" id="tokenDisplay" style="display: none;">
+                        <strong>Access Token:</strong>
+                        <div class="token-value" id="tokenValue"></div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h2>📈 Quick Stats</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="label">API Status</div>
+                            <div class="value" id="apiStatus">Checking...</div>
+                        </div>
+                        <div class="stat-card" id="tokenStatusCard">
+                            <div class="label">Token Status</div>
+                            <div class="value" id="tokenStatus">Not Authenticated</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Last Update</div>
+                            <div class="value" id="lastUpdate">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Client Dashboard View -->
+                <div id="clientDashboard" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">👛</div>
+                            <h3>My Wallets</h3>
+                            <div class="value" id="clientTotalWallets">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">💰</div>
+                            <h3>Total Balance</h3>
+                            <div class="value" id="clientTotalBalance">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">📦</div>
+                            <h3>Active Subscriptions</h3>
+                            <div class="value" id="clientActiveSubscriptions">-</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-icon">📄</div>
+                            <h3>Recent Invoices</h3>
+                            <div class="value" id="clientRecentInvoices">-</div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <h2>👋 Welcome Back</h2>
+                        <p>View your wallets, track subscriptions, and keep your profile up to date.</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px;">
+                            <button class="btn btn-primary" onclick="window.navigation?.showPage('clientWallets')">👛 View Wallets</button>
+                            <button class="btn btn-secondary" onclick="window.navigation?.showPage('clientProfile')">👤 My Profile</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallets Page -->
+            <div id="wallets" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>💳 Create Wallet</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Owner ID</label>
+                            <input type="text" id="walletOwnerId" value="user_123" placeholder="Unique owner identifier" />
+                        </div>
+                        <div class="form-group">
+                            <label>Currency</label>
+                            <select id="walletCurrency">
+                                <option value="UGX">UGX - Ugandan Shilling</option>
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="KES">KES - Kenyan Shilling</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="walletType">
+                                <option value="personal">Personal</option>
+                                <option value="merchant">Merchant</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="createWalletBtn">➕ Create Wallet</button>
+                    <div id="walletResponse" class="response-area" style="display: none;"></div>
+                </div>
+
+                <div class="section-card">
+                    <h2>💰 Get Wallet Balance</h2>
+                    <div class="form-group">
+                        <label>Wallet ID</label>
+                        <input type="text" id="walletId" placeholder="w_..." />
+                    </div>
+                    <button class="btn btn-primary" id="getBalanceBtn">🔍 Get Balance</button>
+                    <div id="balanceResponse" class="response-area" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Invoices Page -->
+            <div id="invoices" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>📄 Create Non-EFRIS Invoice</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Invoice Number</label>
+                            <input type="text" id="invoiceNo" value="INV-TEST-001" />
+                        </div>
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input type="number" id="invoiceAmount" value="10000" step="0.01" />
+                        </div>
+                        <div class="form-group">
+                            <label>Currency</label>
+                            <select id="invoiceCurrency">
+                                <option value="UGX">UGX</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Recipient Name</label>
+                            <input type="text" id="recipientName" value="John Doe" />
+                        </div>
+                        <div class="form-group">
+                            <label>Recipient Mobile</label>
+                            <input type="text" id="recipientMobile" value="+256770000000" />
+                        </div>
+                        <div class="form-group">
+                            <label>Recipient Email</label>
+                            <input type="email" id="recipientEmail" value="john@example.com" />
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="createInvoiceBtn">➕ Create Invoice</button>
+                    <div id="invoiceResponse" class="response-area" style="display: none;"></div>
+                </div>
+
+                <div class="section-card">
+                    <h2>📱 Get Invoice QR Code</h2>
+                    <div class="form-group">
+                        <label>Invoice ID</label>
+                        <input type="text" id="invoiceIdForQr" placeholder="inv_..." />
+                    </div>
+                    <button class="btn btn-primary" id="getQrBtn">📱 Generate QR Code</button>
+                    <div id="qrResponse" class="response-area" style="display: none;"></div>
+                    <div id="qrImage" class="qr-container" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Collections Page -->
+            <div id="collections" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>💰 Initiate Mobile Money Collection</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input type="number" id="collectionAmount" value="3200" step="0.01" />
+                        </div>
+                        <div class="form-group">
+                            <label>Currency</label>
+                            <select id="collectionCurrency">
+                                <option value="UGX">UGX</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile Network</label>
+                            <select id="mobileNetwork">
+                                <option value="MTN">MTN</option>
+                                <option value="AIRTEL">Airtel</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="text" id="mobileNumber" value="+256770000000" placeholder="+256..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Reference</label>
+                            <input type="text" id="collectionReference" value="REF-TEST-001" />
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="initiateCollectionBtn">🚀 Initiate Collection</button>
+                    <div id="collectionResponse" class="response-area" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Payouts Page -->
+            <div id="payouts" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>💸 Single Payout</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input type="number" id="payoutAmount" value="5000" step="0.01" />
+                        </div>
+                        <div class="form-group">
+                            <label>Currency</label>
+                            <select id="payoutCurrency">
+                                <option value="UGX">UGX</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Destination Type</label>
+                            <select id="destinationType">
+                                <option value="mobile_money">Mobile Money</option>
+                                <option value="wallet">Wallet</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="mobileMoneyFields">
+                            <label>Mobile Network</label>
+                            <select id="payoutNetwork">
+                                <option value="MTN">MTN</option>
+                                <option value="AIRTEL">Airtel</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="mobileMoneyFields2">
+                            <label>Mobile Number</label>
+                            <input type="text" id="payoutMobileNumber" value="+256770000000" />
+                        </div>
+                        <div class="form-group" id="walletFields" style="display: none;">
+                            <label>Wallet ID</label>
+                            <input type="text" id="payoutWalletId" placeholder="w_..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Reference</label>
+                            <input type="text" id="payoutReference" value="PAYOUT-001" />
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="createPayoutBtn">💸 Create Payout</button>
+                    <div id="payoutResponse" class="response-area" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Transactions Page -->
+            <div id="transactions" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>📊 Query Transactions</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Merchant ID</label>
+                            <input type="text" id="txnMerchantId" value="m_test" />
+                        </div>
+                        <div class="form-group">
+                            <label>From Date</label>
+                            <input type="date" id="txnFromDate" />
+                        </div>
+                        <div class="form-group">
+                            <label>To Date</label>
+                            <input type="date" id="txnToDate" />
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="txnStatus">
+                                <option value="">All</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="SUCCEEDED">Succeeded</option>
+                                <option value="FAILED">Failed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="queryTransactionsBtn">🔍 Query Transactions</button>
+                    <div id="txnResponse" class="response-area" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Client Wallets Page -->
+            <div id="clientWallets" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>👛 My Wallets</h2>
+                    <p>Wallets linked to your client account.</p>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Wallet ID</th>
+                                    <th>Currency</th>
+                                    <th>Balance</th>
+                                    <th>KYC Level</th>
+                                    <th>Verified</th>
+                                    <th>Type</th>
+                                    <th>Updated</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientWalletsTable">
+                                <tr>
+                                    <td colspan="7" class="empty-state">
+                                        <div class="icon">👛</div>
+                                        <p>No wallets found.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client Profile Page -->
+            <div id="clientProfile" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>👤 My Profile</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Client ID</label>
+                            <input type="text" id="clientProfileId" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="clientProfileEmail" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="clientProfileName" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="clientProfilePhone" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <input type="text" id="clientProfileStatus" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label>Linked Merchant</label>
+                            <input type="text" id="clientProfileMerchant" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>⚙️ API Configuration</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>API Base URL</label>
+                            <input type="text" id="settingsBaseUrl" value="http://localhost:3100" />
+                        </div>
+                        <div class="form-group">
+                            <label>Client ID</label>
+                            <input type="text" id="settingsClientId" value="m_test" />
+                        </div>
+                        <div class="form-group">
+                            <label>Client Secret</label>
+                            <input type="password" id="settingsClientSecret" value="test_secret_123" autocomplete="current-password" />
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="saveSettingsBtn">💾 Save Settings</button>
+                </div>
+
+                <div class="section-card">
+                    <h2>🔐 Token Management</h2>
+                    <div class="token-display" id="settingsTokenDisplay" style="display: none;">
+                        <strong>Current Token:</strong>
+                        <div class="token-value" id="settingsTokenValue"></div>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-secondary" id="clearTokenBtn">🗑️ Clear Token</button>
+                            <button class="btn btn-primary" id="refreshTokenBtn" style="margin-left: 10px;">🔄 Refresh Token</button>
+                        </div>
+                    </div>
+                    <div id="noToken" class="empty-state">
+                        <div class="icon">🔑</div>
+                        <p>No token available. Get one from the Dashboard.</p>
+                    </div>
+                </div>
+
+                <div class="section-card" id="myProfileSection">
+                    <h2>🏢 My Business Profile</h2>
+                    <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <img id="myBusinessPhoto" src="" alt="Business Photo" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #e0e0e0; display: none;" />
+                            <div id="myBusinessPhotoPlaceholder" class="merchant-photo-placeholder" style="width: 100px; height: 100px;">
+                                <span>📷</span>
+                                <small>No Photo</small>
+                            </div>
+                        </div>
+                        <div>
+                            <input type="file" id="myPhotoInput" accept="image/*" style="display:none" />
+                            <button class="btn btn-secondary" onclick="document.getElementById('myPhotoInput').click()">Upload My Photo</button>
+                        </div>
+                    </div>
+                    <div id="myProfileInfo" style="margin-top: 10px; color: #666;"></div>
+                </div>
+            </div>
+
+            <!-- Merchants Page (Admin Only) -->
+            <div id="merchants" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>👥 Merchant Management</h2>
+                    <button class="btn btn-primary" onclick="window.loadMerchants()">🔄 Refresh</button>
+                    <div id="merchantsList" style="margin-top: 20px;"></div>
+                </div>
+
+                <div class="section-card">
+                    <h2>➕ Create New Merchant</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Merchant Name</label>
+                            <input type="text" id="newMerchantName" placeholder="Acme Corporation" />
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Email</label>
+                            <input type="email" id="newMerchantEmail" placeholder="merchant@example.com" />
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="window.createMerchant()">➕ Create Merchant</button>
+                    <div id="newMerchantResponse" class="response-area" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- System Page (Admin Only) -->
+            <div id="system" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>⚙️ System Health</h2>
+                    <button class="btn btn-primary" onclick="window.loadSystemHealth()">🔄 Refresh</button>
+                    <div id="systemHealth" style="margin-top: 20px;"></div>
+                </div>
+
+                <div class="section-card">
+                    <h2>📋 System Configuration</h2>
+                    <div id="systemConfig" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+
+            <!-- Providers Page (Admin Only) -->
+            <div id="providers" class="page-view" style="display: none;">
+                <div class="section-card">
+                    <h2>🔌 Provider Management</h2>
+                    <p>Provider management interface coming soon...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Main Application -->
+
+       <!-- Core Modules -->
+       <script type="module" src="/js/toast.js"></script>
+       <script type="module" src="/js/config.js"></script>
+       <script type="module" src="/js/auth.js"></script>
+       <script type="module" src="/js/clientAuth.js"></script>
+       <script type="module" src="/js/adminAuth.js"></script>
+       <script type="module" src="/js/api.js"></script>
+       <script type="module" src="/js/roleManager.js"></script>
+       <script type="module" src="/js/navigation.js"></script>
+       <script type="module" src="/js/utils.js"></script>
+    
+    <!-- Page Modules -->
+    <script type="module" src="/js/pages/dashboard.js"></script>
+    <script type="module" src="/js/pages/wallets.js"></script>
+    <script type="module" src="/js/pages/invoices.js"></script>
+    <script type="module" src="/js/pages/collections.js"></script>
+    <script type="module" src="/js/pages/payouts.js"></script>
+    <script type="module" src="/js/pages/transactions.js"></script>
+    <script type="module" src="/js/pages/merchants.js"></script>
+    <script type="module" src="/js/pages/system.js"></script>
+    <script type="module" src="/js/pages/client.js"></script>
+    <script type="module" src="/js/pages/profile.js"></script>
+    <script type="module" src="/js/sessionTimeout.js"></script>
+    
+       <!-- Admin Login Modal -->
+       <div id="adminLoginModal" class="modal" style="display: none;">
+           <div class="modal-content">
+               <div class="modal-header">
+                   <h2>🔐 Admin Login</h2>
+                   <span class="close-modal" id="closeLoginModal">&times;</span>
+               </div>
+               <div class="modal-body">
+                   <p class="modal-description">Login as Maali operator to manage the gateway system</p>
+                   <form id="modalAdminLoginForm" onsubmit="event.preventDefault(); window.handleModalAdminLogin?.();">
+                       <div class="form-group">
+                           <label>Username</label>
+                           <input type="text" id="adminUsernameInput" placeholder="admin" value="admin" autocomplete="username" />
+                       </div>
+                       <div class="form-group">
+                           <label>Password</label>
+                           <input type="password" id="adminPasswordInput" placeholder="Enter password" value="admin123" autocomplete="current-password" />
+                       </div>
+                       <div class="form-actions">
+                           <button type="submit" class="btn btn-primary" id="adminLoginSubmit">Login</button>
+                           <button type="button" class="btn btn-secondary" id="adminLoginCancel">Cancel</button>
+                       </div>
+                       <div class="response-area" id="adminLoginResponse" style="display: none;"></div>
+                   </form>
+               </div>
+           </div>
+       </div>
+
+       <!-- App Initialization -->
+       <script type="module">
+        // Wait for all modules to load
+        window.addEventListener('load', () => {
+            // Initialize app
+            const initApp = () => {
+                // Initialize mobile menu toggle
+                const menuToggle = document.getElementById('menuToggle');
+                const sidebar = document.getElementById('sidebar');
+                const sidebarOverlay = document.getElementById('sidebarOverlay');
+                
+                if (menuToggle && sidebar) {
+                    menuToggle.addEventListener('click', () => {
+                        sidebar.classList.toggle('open');
+                        if (sidebarOverlay) {
+                            sidebarOverlay.classList.toggle('active');
+                        }
+                    });
+                    
+                    if (sidebarOverlay) {
+                        sidebarOverlay.addEventListener('click', () => {
+                            sidebar.classList.remove('open');
+                            sidebarOverlay.classList.remove('active');
+                        });
+                    }
+                }
+
+                // Set up navigation
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = link.getAttribute('data-page');
+                        if (page && window.navigation) {
+                            window.navigation.showPage(page);
+                        } else {
+                            console.error('Navigation not available or page not found:', page);
+                        }
+                        
+                        // Close sidebar on mobile when clicking nav link
+                        if (window.innerWidth <= 768 && sidebar && sidebarOverlay) {
+                            sidebar.classList.remove('open');
+                            sidebarOverlay.classList.remove('active');
+                        }
+                    });
+                });
+
+                // Set up button handlers - use window references
+                document.getElementById('testConnectionBtn')?.addEventListener('click', () => window.testConnection?.());
+                document.getElementById('getTokenBtn')?.addEventListener('click', () => window.getToken?.());
+                document.getElementById('createWalletBtn')?.addEventListener('click', () => window.createWallet?.());
+                document.getElementById('getBalanceBtn')?.addEventListener('click', () => window.getWalletBalance?.());
+                document.getElementById('createInvoiceBtn')?.addEventListener('click', () => window.createInvoice?.());
+                document.getElementById('getQrBtn')?.addEventListener('click', () => window.getInvoiceQr?.());
+                document.getElementById('initiateCollectionBtn')?.addEventListener('click', () => window.initiateCollection?.());
+                document.getElementById('createPayoutBtn')?.addEventListener('click', () => window.createPayout?.());
+                document.getElementById('queryTransactionsBtn')?.addEventListener('click', () => window.queryTransactions?.());
+                document.getElementById('saveSettingsBtn')?.addEventListener('click', () => window.saveSettings?.());
+                document.getElementById('clearTokenBtn')?.addEventListener('click', () => window.clearToken?.());
+                document.getElementById('refreshTokenBtn')?.addEventListener('click', () => window.getToken?.());
+                
+                // Set up destination type toggle
+                const destinationType = document.getElementById('destinationType');
+                if (destinationType) {
+                    destinationType.addEventListener('change', () => window.toggleDestinationFields?.());
+                }
+
+                   // Initialize auth UI
+                   if (window.auth && typeof window.auth.updateUI === 'function') {
+                       window.auth.updateUI();
+                   }
+
+                   // Initialize admin auth UI
+                   if (window.adminAuth && typeof window.adminAuth.updateUI === 'function') {
+                       window.adminAuth.updateUI();
+                   }
+
+                   // FORCE LOGOUT ALL USERS - then re-authenticate
+                   if (window.roleManager) {
+                       window.roleManager.forceLogout();
+                       
+                       // Small delay then update UI to show login page
+                       setTimeout(() => {
+                           window.roleManager.updateUI();
+                       }, 500);
+                   }
+
+                   // Login page tab switching
+                   const loginTabs = Array.from(document.querySelectorAll('.login-tab'));
+                   const loginTabPanels = {
+                       merchant: document.getElementById('merchantLoginTab'),
+                       client: document.getElementById('clientLoginTab'),
+                       admin: document.getElementById('adminLoginTab')
+                   };
+
+                   const setActiveLoginTab = (tabType) => {
+                       loginTabs.forEach(t => {
+                           const isActive = t.getAttribute('data-tab') === tabType;
+                           t.classList.toggle('active', isActive);
+                       });
+                       Object.entries(loginTabPanels).forEach(([type, panel]) => {
+                           if (panel) {
+                               panel.classList.toggle('active', type === tabType);
+                           }
+                       });
+                   };
+
+                   loginTabs.forEach(tab => {
+                       tab.addEventListener('click', () => {
+                           const tabType = tab.getAttribute('data-tab');
+                           setActiveLoginTab(tabType);
+                       });
+                   });
+
+                   const initialTab = loginTabs.find(t => t.classList.contains('active'))?.getAttribute('data-tab') || 'merchant';
+                   setActiveLoginTab(initialTab);
+
+                   // Merchant login from login page
+                   const merchantLoginBtn = document.getElementById('merchantLoginBtn');
+                   if (merchantLoginBtn) {
+                       merchantLoginBtn.addEventListener('click', async () => {
+                           const baseUrl = document.getElementById('loginBaseUrl')?.value;
+                           const clientId = document.getElementById('loginClientId')?.value;
+                           const clientSecret = document.getElementById('loginClientSecret')?.value;
+                           const responseEl = document.getElementById('merchantLoginResponse');
+
+                           if (!baseUrl || !clientId || !clientSecret) {
+                               window.toast?.warning('Please fill in all fields');
+                               return;
+                           }
+
+                           try {
+                               merchantLoginBtn.disabled = true;
+                               merchantLoginBtn.textContent = 'Authenticating...';
+
+                               // Update config
+                               if (window.config) {
+                                   window.config.setBaseUrl(baseUrl);
+                                   window.config.setClientId(clientId);
+                                   window.config.setClientSecret(clientSecret);
+                               }
+
+                               // Get token
+                               await window.auth?.requestToken();
+                               
+                               // Update UI to show main app
+                               if (window.roleManager) {
+                                   window.roleManager.updateUI();
+                               }
+                           } catch (error) {
+                               if (responseEl) {
+                                   responseEl.textContent = error.message || 'Authentication failed';
+                                   responseEl.className = 'login-response error';
+                                   responseEl.style.display = 'block';
+                               }
+                           } finally {
+                               merchantLoginBtn.disabled = false;
+                               merchantLoginBtn.textContent = '🔑 Get Access Token';
+                           }
+                       });
+                   }
+
+                   // Client authentication handlers
+                   const clientLoginBtn = document.getElementById('clientLoginBtn');
+                   const clientRegisterBtn = document.getElementById('clientRegisterBtn');
+                   const clientLoginResponse = document.getElementById('clientLoginResponse');
+
+                   const handleClientAuth = async (action) => {
+                       const email = document.getElementById('clientLoginEmail')?.value?.trim();
+                       const password = document.getElementById('clientLoginPassword')?.value;
+
+                       if (!email || !password) {
+                           window.toast?.warning('Please enter email and password');
+                           return;
+                       }
+
+                       try {
+                           if (action === 'login' && clientLoginBtn) {
+                               clientLoginBtn.disabled = true;
+                               clientLoginBtn.textContent = 'Authenticating...';
+                           }
+                           if (action === 'register' && clientRegisterBtn) {
+                               clientRegisterBtn.disabled = true;
+                               clientRegisterBtn.textContent = 'Registering...';
+                           }
+
+                           if (clientLoginResponse) {
+                               clientLoginResponse.style.display = 'none';
+                           }
+
+                           if (action === 'login') {
+                               await window.clientAuth?.login(email, password);
+                               window.toast?.success('Client login successful!');
+                           } else {
+                               await window.clientAuth?.register(email, password);
+                               window.toast?.success('Account created! You are now logged in.');
+                           }
+
+                           if (window.roleManager) {
+                               window.roleManager.updateUI();
+                           }
+                       } catch (error) {
+                           const message = error?.data?.message || error.message || 'Request failed';
+                           if (clientLoginResponse) {
+                               clientLoginResponse.textContent = message;
+                               clientLoginResponse.className = 'login-response error';
+                               clientLoginResponse.style.display = 'block';
+                           }
+                           window.toast?.error(message);
+                       } finally {
+                           if (clientLoginBtn) {
+                               clientLoginBtn.disabled = false;
+                               clientLoginBtn.textContent = '🔐 Login';
+                           }
+                           if (clientRegisterBtn) {
+                               clientRegisterBtn.disabled = false;
+                               clientRegisterBtn.textContent = '📝 Register';
+                           }
+                       }
+                   };
+
+                   if (clientLoginBtn) {
+                       clientLoginBtn.addEventListener('click', () => handleClientAuth('login'));
+                   }
+                   if (clientRegisterBtn) {
+                       clientRegisterBtn.addEventListener('click', () => handleClientAuth('register'));
+                   }
+
+                   // Admin login from login page - use handler function if it exists, otherwise create one
+                   if (!window.handleAdminLogin) {
+                       window.handleAdminLogin = async function() {
+                           const username = document.getElementById('loginAdminUsername')?.value;
+                           const password = document.getElementById('loginAdminPassword')?.value;
+                           const responseEl = document.getElementById('adminLoginPageResponse');
+                           const adminLoginPageBtn = document.getElementById('adminLoginPageBtn');
+
+                           if (!username || !password) {
+                               window.toast?.warning('Please enter username and password');
+                               return;
+                           }
+
+                           try {
+                               if (adminLoginPageBtn) {
+                                   adminLoginPageBtn.disabled = true;
+                                   adminLoginPageBtn.textContent = 'Logging in...';
+                               }
+
+                               await window.adminAuth?.login(username, password);
+                               
+                               // Update UI to show main app
+                               if (window.roleManager) {
+                                   window.roleManager.updateUI();
+                               }
+                               
+                               window.toast?.success('Admin login successful!');
+                           } catch (error) {
+                               if (responseEl) {
+                                   responseEl.textContent = error.message || 'Login failed';
+                                   responseEl.className = 'login-response error';
+                                   responseEl.style.display = 'block';
+                               }
+                               window.toast?.error(error.data?.message || error.message || 'Admin login failed');
+                           } finally {
+                               if (adminLoginPageBtn) {
+                                   adminLoginPageBtn.disabled = false;
+                                   adminLoginPageBtn.textContent = '🔐 Login';
+                               }
+                           }
+                       };
+                   }
+
+                   const adminLoginPageBtn = document.getElementById('adminLoginPageBtn');
+                   if (adminLoginPageBtn) {
+                       adminLoginPageBtn.addEventListener('click', window.handleAdminLogin);
+                   }
+
+                   // Admin login handler function for modal
+                   if (!window.handleModalAdminLogin) {
+                       window.handleModalAdminLogin = async function() {
+                           const username = document.getElementById('adminUsernameInput')?.value;
+                           const password = document.getElementById('adminPasswordInput')?.value;
+                           const loginSubmitBtn = document.getElementById('adminLoginSubmit');
+                           
+                           if (!username || !password) {
+                               window.toast?.warning('Please enter username and password');
+                               return;
+                           }
+                           
+                           try {
+                               if (loginSubmitBtn) {
+                                   loginSubmitBtn.disabled = true;
+                                   loginSubmitBtn.textContent = 'Logging in...';
+                               }
+
+                               await window.adminAuth?.login(username, password);
+                               
+                               document.getElementById('adminLoginModal').style.display = 'none';
+                               if (document.getElementById('adminPasswordInput')) {
+                                   document.getElementById('adminPasswordInput').value = '';
+                               }
+                               
+                               // Update UI
+                               if (window.roleManager) {
+                                   window.roleManager.updateUI();
+                               }
+                               if (window.loadAdminDashboardStats) {
+                                   window.loadAdminDashboardStats();
+                               }
+                               
+                               window.toast?.success('Admin login successful!');
+                           } catch (error) {
+                               window.toast?.error(error.data?.message || error.message || 'Admin login failed');
+                           } finally {
+                               if (loginSubmitBtn) {
+                                   loginSubmitBtn.disabled = false;
+                                   loginSubmitBtn.textContent = 'Login';
+                               }
+                           }
+                       };
+                   }
+
+                   // Admin Login Modal Handlers
+                   const loginModal = document.getElementById('adminLoginModal');
+                   const closeModalBtn = document.getElementById('closeLoginModal');
+                   const cancelLoginBtn = document.getElementById('adminLoginCancel');
+                   const loginSubmitBtn = document.getElementById('adminLoginSubmit');
+                   const adminLoginBtn = document.getElementById('adminLoginBtn');
+                   const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+
+                   // Open login modal
+                   if (adminLoginBtn) {
+                       adminLoginBtn.addEventListener('click', () => {
+                           if (loginModal) loginModal.style.display = 'block';
+                       });
+                   }
+
+                   // Close login modal
+                   function closeLoginModal() {
+                       if (loginModal) loginModal.style.display = 'none';
+                   }
+
+                   if (closeModalBtn) {
+                       closeModalBtn.addEventListener('click', closeLoginModal);
+                   }
+
+                   if (cancelLoginBtn) {
+                       cancelLoginBtn.addEventListener('click', closeLoginModal);
+                   }
+
+                   // Submit login (use the handler function) - handler is defined above
+                   if (loginSubmitBtn && window.handleModalAdminLogin) {
+                       loginSubmitBtn.addEventListener('click', window.handleModalAdminLogin);
+                   }
+
+                   // Admin logout from admin dashboard
+                   const adminLogoutFromAdminDashboard = document.getElementById('adminLogoutFromAdminDashboard');
+                   if (adminLogoutFromAdminDashboard) {
+                       adminLogoutFromAdminDashboard.addEventListener('click', async () => {
+                           const confirmed = await window.toast?.confirm('Are you sure you want to logout?', 'Confirm Logout');
+                           if (confirmed) {
+                               window.adminAuth?.logout();
+                               if (window.roleManager) {
+                                   window.roleManager.updateUI();
+                               }
+                           }
+                       });
+                   }
+
+                   // Logout handler
+                   if (adminLogoutBtn) {
+                       adminLogoutBtn.addEventListener('click', async () => {
+                           const confirmed = await window.toast?.confirm('Are you sure you want to logout?', 'Confirm Logout');
+                           if (confirmed) {
+                               window.adminAuth?.logout();
+                               // Reload dashboard stats
+                               if (window.loadDashboardStats) {
+                                   window.loadDashboardStats();
+                               }
+                           }
+                       });
+                   }
+
+                   // Close modal when clicking outside
+                   if (loginModal) {
+                       loginModal.addEventListener('click', (e) => {
+                           if (e.target === loginModal) {
+                               closeLoginModal();
+                           }
+                       });
+                   }
+
+                // Auto-test connection - wait for modules to fully load
+                setTimeout(() => {
+                    if (typeof window.testConnection === 'function') {
+                        window.testConnection();
+                    } else {
+                        console.warn('testConnection not available yet');
+                        // Try again after a bit more time
+                        setTimeout(() => {
+                            if (typeof window.testConnection === 'function') {
+                                window.testConnection();
+                            }
+                        }, 500);
+                    }
+                }, 800);
+            };
+            
+            // Initialize immediately or wait a bit for modules
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                setTimeout(initApp, 100); // Small delay to ensure modules are loaded
+            }
+        });
+    </script>
+</body>
+</html>

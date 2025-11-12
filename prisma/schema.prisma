@@ -1,0 +1,112 @@
+// Prisma schema mapping to existing tables (no destructive migrations)
+// Note: We use existing VARCHAR ids; Prisma will operate in introspection-style without altering schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model merchants {
+  id            String   @id @db.VarChar(255)
+  name          String   @db.VarChar(255)
+  contact_email String   @db.VarChar(255)
+  secret_key    String   @db.VarChar(255)
+  business_photo String? @db.VarChar(500)
+  status        String?  @db.VarChar(50)
+  token_status  String?  @db.VarChar(20)
+  token_requested_at DateTime? @db.Timestamp(6)
+  token_approved_at DateTime? @db.Timestamp(6)
+  token_approved_by String? @db.VarChar(255)
+  created_at    DateTime? @db.Timestamp(6)
+  updated_at    DateTime? @db.Timestamp(6)
+
+  transactions  transactions[] @relation("merchant_transactions")
+  invoices      invoices[]
+  clients       client_users[] @relation("merchant_clients")
+}
+
+model wallets {
+  id         String   @id @db.VarChar(255)
+  owner_id   String   @db.VarChar(255)
+  currency   String?  @db.VarChar(10)
+  balance    Decimal? @db.Decimal(20, 2)
+  kyc_level  String?  @db.VarChar(50)
+  verified   Boolean? @db.Boolean
+  type       String?  @db.VarChar(50)
+  metadata   Json?
+  created_at DateTime? @db.Timestamp(6)
+  updated_at DateTime? @db.Timestamp(6)
+
+  transactions transactions[] @relation("wallet_transactions")
+}
+
+model transactions {
+  id                 String   @id @db.VarChar(255)
+  type               String   @db.VarChar(50)
+  amount             Decimal  @db.Decimal(20, 2)
+  currency           String   @db.VarChar(10)
+  status             String?  @db.VarChar(50)
+  wallet_id          String?  @db.VarChar(255)
+  merchant_id        String?  @db.VarChar(255)
+  provider           String?  @db.VarChar(50)
+  provider_reference String?  @db.VarChar(255)
+  fee                Decimal? @db.Decimal(20, 2)
+  reference          String?  @db.VarChar(255)
+  metadata           Json?
+  created_at         DateTime? @db.Timestamp(6)
+  updated_at         DateTime? @db.Timestamp(6)
+
+  merchants merchants? @relation("merchant_transactions", fields: [merchant_id], references: [id])
+  wallets   wallets?   @relation("wallet_transactions", fields: [wallet_id], references: [id])
+}
+
+model invoices {
+  id              String   @id @db.VarChar(255)
+  merchant_id     String   @db.VarChar(255)
+  invoice_no      String?  @unique @db.VarChar(255)
+  invoice_type    String   @db.VarChar(50)
+  amount          Decimal  @db.Decimal(20, 2)
+  currency        String   @db.VarChar(10)
+  due_date        DateTime? @db.Date
+  status          String?  @db.VarChar(50)
+  efris_invoice_id String? @db.VarChar(255)
+  recipient       Json?
+  line_items      Json?
+  payment_methods Json?
+  callback_url    String?  @db.VarChar(500)
+  created_at      DateTime? @db.Timestamp(6)
+  updated_at      DateTime? @db.Timestamp(6)
+
+  merchants merchants @relation(fields: [merchant_id], references: [id])
+}
+
+model providers {
+  id         String   @id @db.VarChar(255)
+  name       String   @db.VarChar(255)
+  type       String   @db.VarChar(50)
+  config     Json?
+  status     String?  @db.VarChar(50)
+  enabled    Boolean? @db.Boolean
+  created_at DateTime? @db.Timestamp(6)
+  updated_at DateTime? @db.Timestamp(6)
+}
+
+model client_users {
+  id            String   @id @db.VarChar(255)
+  merchant_id   String?  @db.VarChar(255)
+  email         String   @unique @db.VarChar(255)
+  password_hash String   @db.VarChar(255)
+  full_name     String?  @db.VarChar(255)
+  phone_number  String?  @db.VarChar(50)
+  status        String?  @db.VarChar(50)
+  created_at    DateTime? @db.Timestamp(6)
+  updated_at    DateTime? @db.Timestamp(6)
+
+  merchant merchants? @relation("merchant_clients", fields: [merchant_id], references: [id])
+}
+
+

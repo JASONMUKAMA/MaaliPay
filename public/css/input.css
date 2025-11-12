@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .btn {
+        @apply px-4 py-2 rounded-lg font-medium transition-all duration-200 inline-flex items-center gap-2;
+    }
+    
+    .btn-primary {
+        @apply bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5;
+    }
+    
+    .btn-secondary {
+        @apply bg-gray-600 text-white hover:bg-gray-700;
+    }
+    
+    .btn-success {
+        @apply bg-green-600 text-white hover:bg-green-700;
+    }
+    
+    .btn-warning {
+        @apply bg-yellow-600 text-white hover:bg-yellow-700;
+    }
+    
+    .btn-sm {
+        @apply px-3 py-1.5 text-sm;
+    }
+    
+    .section-card {
+        @apply bg-white rounded-lg p-6 shadow-md mb-6;
+    }
+    
+    .dashboard-card {
+        @apply bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1;
+    }
+    
+    .form-group {
+        @apply mb-5;
+    }
+    
+    .form-group label {
+        @apply block mb-2 text-sm font-medium text-gray-700;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all;
+    }
+    
+    .status-badge {
+        @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold;
+    }
+    
+    .status-badge.connected {
+        @apply bg-green-100 text-green-800;
+    }
+    
+    .status-badge.disconnected {
+        @apply bg-red-100 text-red-800;
+    }
+    
+    .admin-status {
+        @apply px-3 py-1 rounded-full text-xs font-semibold uppercase;
+    }
+    
+    .admin-status.authenticated {
+        @apply bg-green-500 text-white;
+    }
+    
+    .admin-status.logged-out {
+        @apply bg-yellow-500 text-gray-900;
+    }
+}
+
+
